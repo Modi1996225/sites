@@ -576,12 +576,24 @@ let mouseX=0,mouseY=0,inputTime=-5000
 function track(e){mouseX=e.clientX;mouseY=e.clientY;inputTime=performance.now()}
 addEventListener('pointermove',track,{passive:true})
 addEventListener('pointerdown',track,{passive:true})
+// The index only allocates one animated preview at a time.
+const archive=document.getElementById('archive')
+let preview
+window.previewPortrait=(el,id)=>{
+ if(preview?.id===id)return
+ preview?.canvas.remove()
+ preview=el?prepare(el,id):null
+ wake()
+}
+archive.addEventListener('close',()=>window.previewPortrait(null))
 function render(now){
  request=0
  if(!enabled||document.hidden)return
  if(modal.open){
   if(!large||!viewer.contains(large.canvas))return
   large.draw(now)
+ }else if(archive.open){
+  preview?.draw(now)
  }else{
   if(!shown.size||gallery.classList.contains('catalog'))return
   for(const item of shown)item.draw(now)
@@ -627,7 +639,7 @@ modal.addEventListener('close',()=>{large=null;wake()})
 function resume(){
  if(document.hidden)return
  cancelAnimationFrame(request);request=0
- if(enabled&&(large?.id===0||shown.has(items[0])))loadStock()
+ if(enabled&&(large?.id===0||preview?.id===0||shown.has(items[0])))loadStock()
  wake()
 }
 document.addEventListener('visibilitychange',resume)

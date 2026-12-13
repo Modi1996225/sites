@@ -139,10 +139,32 @@ let shift=0
 function printPoster(){
  if(!palette.length)return
  const colors=palette.length===1?[palette[0],'#101010','#f7f9ff']:palette
- const color=i=>colors[(shift+i)%colors.length]
- const n=Number(rays.value)
- const shapes=Array.from({length:n},(_,i)=>'<path transform="rotate('+i*360/n+')" fill="'+color(1+i%Math.min(3,colors.length-1))+'" d="M-12 0 L-42 -350 L38 -350 L12 0Z"/>').join('')
- poster.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="凝视 · 几何海报"><rect width="900" height="600" fill="'+color(0)+'"/><g transform="translate(535 293) rotate('+angle.value+')">'+shapes+'</g><path d="M180 300 Q470 6 760 300 Q470 594 180 300" fill="#f7f9ff" stroke="#111" stroke-width="8"/><circle cx="470" cy="300" r="142" fill="'+color(2)+'" stroke="#111" stroke-width="7"/><circle cx="470" cy="300" r="79" fill="#111"/><circle cx="503" cy="260" r="21" fill="#fff"/><rect width="354" height="78" y="522" fill="#f7f9ff"/><g fill="#111"><text x="14" y="582" font-family="Arial" font-weight="bold" font-size="56" letter-spacing="-4">UNDEFINED</text></g></svg>'
+ const c=i=>colors[(shift+i)%colors.length]
+ const n=Number(rays.value),turn=Number(angle.value)
+ $('output[for=angle]').value=turn+'°'
+ $('output[for=rays]').value=n
+ const repeat=(k,fn)=>Array.from({length:k},(_,i)=>fn(i,i*360/k)).join('')
+ const beams=repeat(n,(i,a)=>`<g transform="rotate(${a})">
+  <path fill="${c(1+i%3)}" d="M0 0L0 -800H${800*Math.tan(2.55/n)}Z"/>
+  <path fill="url(#dots)" d="M0 0L0 -800H${800*Math.tan(1/n)}Z"/></g>`)
+ const iris=repeat(72,(i,a)=>`<path transform="rotate(${a})" d="M0 -50L-3 -125 3 -125Z" fill="${i%3===0?'#080910':c(i%5)}"/>`)
+ poster.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="凝视 · 放射眼海报">
+ <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.3" fill="#090910"/></pattern>
+ <path id="almond" d="M-352 0 Q-20 -312 352 0 Q20 312 -352 0Z"/></defs>
+ <rect width="900" height="600" fill="${c(0)}"/>
+ <g transform="translate(450 296)">
+ <g transform="rotate(${turn})">${beams}</g>
+ <g transform="rotate(-12)">
+ <use href="#almond" transform="scale(1.17)" fill="url(#dots)" stroke="#080910" stroke-width="5"/>
+ <use href="#almond" fill="#fff" stroke-width="21" stroke="#080910"/>
+ <circle r="148" fill="#080910"/><circle r="132" fill="${c(4)}"/>
+ <g transform="rotate(${-turn})">${iris}</g>
+ <circle r="81" stroke="#fff" stroke-width="6" fill="#080910"/>
+ <path d="M-42 -92Q-37 -44 7 -42Q-38 -39 -42 9Q-45 -39 -90 -42Q-45 -44 -42 -92" fill="#fff"/>
+ <circle cx="38" cy="30" r="12" fill="#fff"/></g></g>
+ <g transform="translate(21 21)"><rect width="203" height="46" fill="#fff"/><text x="12" y="32" class="tag">UNDEFINED / 01</text></g>
+ <g transform="translate(483 475) skewX(-8)"><rect width="402" height="105" fill="#fff"/><text x="12" y="89" textLength="374" lengthAdjust="spacingAndGlyphs">THE GAZE</text></g>
+ </svg>`
 }
 angle.oninput=rays.oninput=printPoster
 $('#swap').onclick=()=>{shift++;printPoster()}

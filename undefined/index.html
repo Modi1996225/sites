@@ -1,65 +1,73 @@
 <!doctype html><html lang="zh-CN" data-theme="night"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>未定义 · UNDEFINED — AI 创作档案</title>
-<link rel="stylesheet" href="art.css">
-<link rel="stylesheet" href="motion.css">
-<link rel="stylesheet" href="edition.css">
-<link rel="stylesheet" href="gaze.css?v=12">
-<link rel="stylesheet" href="portraits.css?v=12">
-<meta name="description" content="未定义 · 凝视。一本可以翻阅、取色、再创作的 AI 影像与插画杂志。">
+<title>凝视 THE GAZE · VOL. 01 — 未定义 UNDEFINED 插画集</title>
+<link rel="stylesheet" href="art.css?v=13">
+<link rel="stylesheet" href="motion.css?v=13">
+<link rel="stylesheet" href="edition.css?v=13">
+<link rel="stylesheet" href="gaze.css?v=13">
+<link rel="stylesheet" href="portraits.css?v=13">
+<link rel="stylesheet" href="series.css?v=13">
+<meta name="description" content="未定义插画集第一辑《凝视》。五幅动态插画、一支短片与一间可以亲手调色的印刷室。">
 <link rel="icon" href="star.webp">
 <body>
 <div id="progress"></div>
 <div class="opening"><div class="stage">
 <section id="home">
-<header><a href="#home">未定义</a><div class="edition">VOL. 01 <i></i> DEC 2026</div><nav><a href="#films">FILMS</a><a href="#images">IMAGES</a><a href="#skills">SKILLS</a><a href="#about">ABOUT</a></nav></header>
+<header><a href="#home">未定义</a><button id="contents" class="open-series" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 52 30"><path fill="currentColor" fill-rule="evenodd" d="M0 15Q26 -14 52 15Q26 44 0 15M16 15a10 10 0 1 0 20 0a10 10 0 1 0-20 0"/><path fill="currentColor" d="M24 7h4v5l5-3 2 4-5 2 5 3-2 4-5-3v5h-4v-5l-5 3-2-4 5-3-5-2 2-4 5 3Z"/></svg>系列索引</button><nav><a href="#films">FILMS</a><a href="#images">IMAGES</a><a href="#skills">SKILLS</a><a href="#about">ABOUT</a></nav></header>
 <div class="world">
 <h1><svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="UNDEFINED"><text x="8" y="192" textLength="984" lengthAdjust="spacingAndGlyphs">UNDEFINED</text></svg></h1>
-<div id="swatches" role="group" aria-label="切换背景"><button data-color="ice" aria-label="冷白" title="冷白"></button><button data-color="acid" aria-label="荧光黄" title="荧光黄"></button><button data-color="night" aria-label="墨黑" title="墨黑"></button></div>
-<a class="issue" href="#films"><b>01</b><span>FILMS</span></a>
-<button id="feature" aria-label="打开银花之眼"><span>THE GAZE</span><em>凝视</em></button>
+<button id="feature" class="open-series" aria-label="凝视，打开第一辑作品索引" aria-haspopup="dialog"><em>凝视</em><span>THE GAZE</span><small>VOL. 01</small></button>
 <a class="eye" href="#films" aria-label="注视这里，进入影像">
 <svg viewBox="0 617 918 260" preserveAspectRatio="none" aria-hidden="true">
 <image href="2.webp" width="1672" height="941"/>
 </svg></a>
-<a class="second" href="#images"><b>02</b><span>IMAGES</span></a>
 <a href="#images" class="star" aria-label="进入图集"><img src="star.webp" alt=""></a>
 </div>
-<div class="edge"><strong>AI CREATIVE ARCHIVE</strong><a href="#films">SCROLL ↓</a></div>
+<div class="edge"><strong>ILLUSTRATION ARCHIVE</strong><div id="swatches" role="group" aria-label="切换背景"><button data-color="ice" aria-label="冷白" title="冷白"></button><button data-color="acid" aria-label="荧光黄" title="荧光黄"></button><button data-color="night" aria-label="墨黑" title="墨黑"></button></div><a href="#films">SCROLL ↓</a></div>
 </section>
 <section id="cinema">
-<div class="strip"><span>01 / FILMS　动态影像</span><span>001　—　00:09</span></div>
+<div class="strip"><span>VOL. 01　/　凝视</span><span>SHORT FILM　　00:09</span></div>
 <div class="scene"><svg id="sculpture" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <image href="origin.webp" width="1672" height="941"/>
-</svg><button id="play" aria-label="播放样片">▶</button></div>
-<div class="strip"><span>凝视　/　THE GAZE</span><button id="watch">播放无声样片 ↗</button></div>
+</svg><button id="play" aria-label="播放《凝视》无声短片"><svg aria-hidden="true" viewBox="0 0 120 120"><defs><path id="record" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><text><textPath href="#record" textLength="275">PLAY FILM　✳　THE GAZE　✳　PLAY FILM　✳　</textPath></text></svg></button></div>
+<div class="strip"><span>THE GAZE</span><button id="watch">播放无声短片 ↗</button></div>
 </section>
 </div><div id="films"></div></div>
 <main><section id="images"><div class="spread">
-<div class="strip"><span>02 / IMAGES　图像档案</span><span>VOL. 01　/　凝视</span></div>
-<div class="mast"><h2>LOOKBOOK</h2><div class="modes"><button id="animate" aria-pressed="true">动态</button><div id="layout" role="group" aria-label="图集排版"><button aria-pressed="true">跨页</button><button aria-pressed="false">目录</button></div></div></div>
+<div class="strip"><span>VOL. 01　/　凝视</span><span>05 PLATES</span></div>
+<div class="mast"><h2>THE GAZE</h2><div class="modes"><button id="animate" aria-pressed="true">动态</button><div id="layout" role="group" aria-label="图集排版"><button aria-pressed="true">跨页</button><button aria-pressed="false">目录</button></div></div></div>
 <div id="gallery"></div></div>
 </section>
 <section id="skills">
-<div class="strip"><span>03 / SKILLS　创作实验室</span><span>TOOL　—　01</span></div>
-<div class="tool"><div><h2>CHROMA</h2><p>把作品里的撞色，带进下一张画。</p><p>选择一张作品，或导入本地图片提取配色。点击色块复制色值。</p>
+<div class="strip"><span>凝视　/　配色实验室</span><span>SKILLS　　01—02</span></div>
+<div class="tool"><div><strong class="step">01　作品取色</strong><h2>CHROMA</h2><p>从一幅画里挑出五种颜色，点色块就能复制色值。<br>也可以用自己的照片，图片只在本机处理。</p>
 <div class="actions"><button id="next">换一幅 ↻</button><button id="upload">导入图片 ＋</button><input hidden type="file" accept="image/*"></div>
 <div role="status"></div></div>
 <div><div id="preview" role="img" aria-label="配色来源"></div><div id="colors"></div></div></div>
 <div class="print"><div id="poster"></div><div>
-<strong>色彩印刷机　/　PRINT LAB</strong>
-<p>用刚才的色板生成一张几何海报。拖动图形调整角度，或试试下面的滑杆。</p>
-<label>旋转角度 <input id="angle" type="range" min="-180" max="180" value="-18"></label>
-<label>放射密度 <input id="rays" type="range" min="3" max="24" value="8"></label>
+<strong class="step">02　海报印刷室</strong><h2>PRINT LAB</h2>
+<p>刚才选的颜色已经印在海报上了。左右拖动眼睛，转动它背后的光芒。</p>
+<label>旋转角度 <input id="angle" type="range" min="-180" max="180" value="-18"><output for="angle"></output></label>
+<label>放射密度 <input id="rays" type="range" min="3" max="24" value="12"><output for="rays"></output></label>
 <div class="actions"><button id="swap">轮换配色 ↻</button></div>
 </div></div>
 
 </section>
-<section id="about"><div class="strip"><span>04 / ABOUT　关于</span><a href="#home">返回顶部 ↑</a></div>
-<div class="end"><img src="star.webp" alt=""><div><h2>未定义</h2><p>一本收藏 AI 影像、插画和创作工具的独立数字杂志。</p><p>第一期《凝视》从一双漫画里的眼睛出发。镜头转过荒漠、金属花瓣和胶片，最后落在你选的五种颜色上。</p><a href="#skills">用自己的照片做一张封面</a></div></div>
+<section id="about"><div class="strip"><span>ABOUT　/　关于未定义</span><a href="#home">返回顶部 ↑</a></div>
+<div class="end"><img src="star.webp" alt=""><div><h2>未定义</h2><p>我把自己的 AI 插画和短片按系列收在这里。</p><p>第一辑叫《凝视》。从漫画里的一双眼睛，到悬在沙漠上空的雕像，视线一路追着你。当画里的人也看着你，谁才是观众？</p><button class="open-series" aria-haspopup="dialog">系列索引 ↗</button></div></div>
 <footer>UNDEFINED<span>✳</span></footer></section></main>
 <dialog aria-label="作品预览"><button aria-label="关闭" id="close">×</button><button id="zoom" aria-pressed="false">放大细节 ＋</button><div id="viewer"></div>
 <div class="controls"><button id="prev">← 上一幅</button><span></span><button id="after">下一幅 →</button></div>
 <button id="gesture" type="button"></button></dialog>
 <button id="use">提取这幅作品的配色 ↗</button>
-<script src="samples.js?v=12"></script><script src="art.js?v=12"></script><script src="motion.js?v=12"></script><script src="edition.js"></script><script src="gaze.js"></script><script src="portraits.js?v=12"></script></body></html>
+<dialog id="archive" aria-label="系列索引">
+<div class="folio">
+<div class="jacket"><div id="proofs"></div><div class="folio-code">UNDEFINED <i></i> 01</div><strong>THE GAZE</strong><button id="unfold" aria-label="打开预览作品"></button></div>
+<div class="listing">
+<div class="bookhead"><strong>系列索引　/　INDEX</strong><button id="dismiss" aria-label="关闭系列索引" autofocus>×</button></div>
+<div class="editions"></div>
+<div class="plates"></div>
+<div class="shortcuts"><button id="short">▶　短片　00:09</button><a href="#images">浏览全辑 ↓</a><a href="#skills">配色实验室 ↗</a></div>
+</div></div>
+</dialog>
+<script src="samples.js?v=13"></script><script src="art.js?v=13"></script><script src="motion.js?v=13"></script><script src="edition.js?v=13"></script><script src="gaze.js?v=13"></script><script src="portraits.js?v=13"></script><script src="series.js?v=13"></script></body></html>
