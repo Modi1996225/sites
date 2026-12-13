@@ -175,10 +175,12 @@ const runs=[
 // Each entry is a full illustration from the contact sheet. Negative
 // indices use an existing hi-res portrait after the browser decodes it.
 const negatives=[1,2,-2,-1,-4,3,4,5,6,7,8,9,10,11,12,13,14,0]
-const cell=384,stockH=344,stockW=cell*negatives.length
+// Each row carries six frames and a guard frame at each end.
+const cell=384,stockH=344,perRow=6,rows=negatives.length/perRow
+const touchScreen=matchMedia('(pointer:coarse)')
 // Affine mapping for a single textured triangle. Pad its clip by a small
 // amount so the antialiased shared diagonals don't leave hairline cracks.
-function triangle(g,image,A,B,C,P,Q,R){
+function triangle(g,image,A,B,C,P,Q,R,row){
  const [x,y]=P,X=Q[0]-x,Y=Q[1]-y,U=R[0]-x,V=R[1]-y
  const [u,v]=A,ux=B[0]-u,uy=B[1]-v,vx=C[0]-u,vy=C[1]-v
  const det=ux*vy-uy*vx
@@ -198,7 +200,8 @@ function triangle(g,image,A,B,C,P,Q,R){
  g.clip()
  g.transform(a,b,c,d,x-a*u-c*v,y-b*u-d*v)
  const left=Math.floor(u)-3,span=Math.ceil(Math.max(ux,vx))+7
- g.drawImage(image,left,0,span,image.height,left,0,span,image.height)
+ const height=image.height/rows
+ g.drawImage(image,left,row*height,span,height,left,0,span,height)
  g.restore()
 }
 function sheet(w,h){
@@ -218,7 +221,9 @@ function makeRails(){
  hole.addColorStop(0,'#0a0612');hole.addColorStop(1,'#31152b')
  for(let j=0;j<6;j++){
   const x=64*j+14
-  c.beginPath();c.roundRect(x,9,36,29,4)
+  c.beginPath()
+  if(c.roundRect)c.roundRect(x,9,36,29,4)
+  else c.rect(x,9,36,29)
   c.lineWidth=5;c.strokeStyle='#463049';c.stroke()
   c.lineWidth=3;c.strokeStyle=bevel;c.stroke()
   c.fillStyle=hole;c.fill()
@@ -226,28 +231,38 @@ function makeRails(){
  }
  return rail
 }
-let stock,loadingStock=false
+function decoded(img){
+ if(img.complete&&img.naturalWidth)return Promise.resolve(img)
+ return new Promise((resolve,reject)=>{
+  img.addEventListener('load',()=>resolve(img),{once:true})
+  img.addEventListener('error',reject,{once:true})
+ })
+}
+let stock,loadingStock=false,attempt=0
 function loadStock(){
  if(loadingStock||stock)return
  loadingStock=true
  const art=new Image()
  art.src='cinema.webp'
- const rail=makeRails()
+ const rail=makeRails(),scratch=sheet(cell,stockH)
  const frames=new Map()
  // Keep the original printed reel visible until a complete sheet is ready.
  // Late portrait downloads can only replace an already filled aperture.
  function stamp(key,img){
   frames.set(key,img)
   if(!stock)return
-  for(let i=-1;i<=negatives.length;i++){
+  for(let row=0;row<rows;row++)for(let col=-1;col<=perRow;col++){
+   const i=row*perRow+col
    const count=negatives.length
    for(let side=0;side<2;side++){
     const j=((side?-i-1:i)+2*count)%count
     const tile=negatives[j]
     if(key!==0&&key!==tile)continue
-    const c=stock[side].getContext('2d')
-    const left=(i+1)*cell
-    c.save();c.translate(left,0)
+    // Only the front run uses the full-size reverse reel.
+    const c=side?stock[1].getContext('2d'):scratch.getContext('2d')
+    const left=(col+1)*cell,top=row*stockH
+    const sx=side?left:0,sy0=side?top:0
+    c.save();c.translate(sx,sy0)
     c.fillStyle='#170b19';c.fillRect(0,0,cell,stockH)
     const q=tile>=0?tile:({[-1]:15,[-2]:6,[-4]:8})[tile]
     // The master grid is 4 x 4. Exclude the two-pixel print bleed.
@@ -267,20 +282,23 @@ function loadStock(){
     // Pre-filter small, distant frames once to avoid flickering line work.
     const far=stock[side+2].getContext('2d')
     far.imageSmoothingQuality='high'
-    far.drawImage(stock[side],left,0,cell,stockH,left/2,0,cell/2,stockH/2)
+    far.drawImage(c.canvas,sx,sy0,cell,stockH,left/2,top/2,cell/2,stockH/2)
    }
   }
  }
  for(const k of [1,2,4]){
   const photo=cards[k].querySelector('img')
   photo.loading='eager'
-  photo.decode().then(()=>stamp(-k,photo)).catch(()=>{})
+  decoded(photo).then(()=>stamp(-k,photo)).catch(()=>{})
  }
- art.decode().then(()=>{
-  stock=[1,1,2,2].map(d=>sheet((stockW+2*cell)/d,stockH/d))
+ decoded(art).then(()=>{
+  stock=[0,1,2,2].map(d=>d?sheet((perRow+2)*cell/d,rows*stockH/d):null)
   stamp(0,art)
   wake()
- }).catch(()=>{stock=null;loadingStock=false})
+ }).catch(()=>{
+  stock=null;loadingStock=false
+  if(++attempt<=2)setTimeout(loadStock,1000*attempt)
+ })
 }
 function compileRun([dir,clip,points],index){
  const strip=[]
@@ -293,7 +311,7 @@ function compileRun([dir,clip,points],index){
    strip.push([dir*(v*b[0]+u*c[0]),[xy(1),xy(2)],[xy(3),xy(4)]])
   }
  }
- const [s,x,y,X,Y]=points.at(-1)
+ const [s,x,y,X,Y]=points[points.length-1]
  strip.push([dir*s,[x,y],[X,Y]])
  const shape=new Path2D()
  strip.forEach(([,p])=>shape.lineTo(...p))
@@ -324,12 +342,14 @@ function transport(g,m){
   g.imageSmoothingQuality='low'
   for(let j=1;j<strip.length;j++){
    const [s,p,r]=strip[j-1],[next,q,t]=strip[j]
-   const u=pitch+((s-dir*drive.distance+negatives.length*2)%negatives.length)*pitch,v=u+(next-s)*pitch
-   const A=[u,0],B=[v,0],C=[v,image.height],D=[u,image.height]
-   triangle(g,image,A,B,C,p,q,t);triangle(g,image,A,C,D,p,t,r)
+   const phase=(s-dir*drive.distance+negatives.length*2)%negatives.length
+   const row=Math.floor(phase/perRow),height=image.height/rows
+   const u=pitch*(1+phase-row*perRow),v=u+(next-s)*pitch
+   const A=[u,0],B=[v,0],C=[v,height],D=[u,height]
+   triangle(g,image,A,B,C,p,q,t,row);triangle(g,image,A,C,D,p,t,r,row)
   }
   // Keep the light fixed in space as the emulsion rolls past.
-  const a=strip[0][1][0],b=strip.at(-1)[1][0]
+  const a=strip[0][1][0],b=strip[strip.length-1][1][0]
   const light=g.createLinearGradient(a,0,b,0)
   ;[[0,'#1c052a65'],[.09,'#94045415'],[.17,'#fffdf83d'],[.215,'#ffeeb120'],[.3,'#15051817'],[.51,'#fff7ec00'],[.54,'#fff9fa22'],[.58,'#ffcbcd06'],[.83,'#36133911'],[1,'#31002f46']].forEach(([u,c])=>light.addColorStop(u,c))
   g.fillStyle=light;g.fill(shape)
@@ -528,7 +548,7 @@ function prepare(el,id){
    started=true;activate()
    canvas.width=w;canvas.height=h
   }
-  if(now-last<15.5)return
+  if(now-last<(touchScreen.matches?31:15.5))return
   const step=Math.min(.07,(now-last)/1000)
   last=now
   state.now=now;state.time+=step
@@ -600,15 +620,20 @@ gesture.onclick=()=>{
  if(!enabled)mode(true)
  if(large.id===0)drive.boost=2.15
  large.activate();wake()
- if(!reduce.matches)gesture.animate([{transform:'translateX(-50%) scale(.94)'},{transform:'translateX(-50%) scale(1)'}],{duration:240})
+ if(!reduce.matches&&gesture.animate)gesture.animate([{transform:'translateX(-50%) scale(.94)'},{transform:'translateX(-50%) scale(1)'}],{duration:240})
 }
 animate.onclick=()=>mode(!enabled)
 modal.addEventListener('close',()=>{large=null;wake()})
-document.addEventListener('visibilitychange',wake)
+function resume(){
+ if(document.hidden)return
+ cancelAnimationFrame(request);request=0
+ if(enabled&&(large?.id===0||shown.has(items[0])))loadStock()
+ wake()
+}
+document.addEventListener('visibilitychange',resume)
+addEventListener('pageshow',resume)
+addEventListener('online',resume)
 document.querySelector('#layout').addEventListener('click',wake)
-reduce.addEventListener('change',()=>mode(!reduce.matches))
+if(reduce.addEventListener)reduce.addEventListener('change',()=>mode(!reduce.matches))
 mode(enabled)
 })()
-
-
-

@@ -35,7 +35,7 @@ modal.onkeydown=e=>{
 }
 $('#watch').onclick=$('#play').onclick=()=>{
  const video=document.createElement('video')
- video.controls=video.playsInline=true;video.src='gaze.mp4'
+ video.setAttribute('controlslist','nodownload');video.controls=video.playsInline=true;video.src='gaze.mp4'
  show(video,true);video.play().catch(()=>{})
 }
 let palette=[],current=0,activeURL
@@ -102,15 +102,8 @@ $('input').onchange=e=>{
  if(file)sample(URL.createObjectURL(file))
  e.target.value=''
 }
-$('#save').onclick=()=>{
- if(!palette.length)return
- const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([':root {\n'+palette.map((hex,i)=>'  --ink-'+(i+1)+': '+hex+';').join('\n')+'\n}'],{type:'text/css'}))
- a.download='chroma.css';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
 loadWork()
-const skillLink=$('details a')
-skillLink.href=URL.createObjectURL(new Blob([skillText],{type:'text/markdown;charset=utf-8'}))
-skillLink.download='SKILL.md'
-
-
+// Suppress the browser's direct save and drag gestures on artwork only.
+for(const type of ['contextmenu','dragstart'])document.addEventListener(type,e=>{
+ if(e.target.closest('img,video,.eye,#sculpture,.frame,.plate,#preview,#poster'))e.preventDefault()
+})

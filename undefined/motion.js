@@ -158,12 +158,6 @@ poster.onpointermove=e=>{
  printPoster()
 }
 poster.onlostpointercapture=()=>{drag=null}
-$('#export').onclick=()=>{
- const link=document.createElement('a')
- link.href=URL.createObjectURL(new Blob([poster.innerHTML],{type:'image/svg+xml'}))
- link.download='gaze.svg';link.click()
- setTimeout(()=>URL.revokeObjectURL(link.href),1500)
-}
 printPoster()
 
 

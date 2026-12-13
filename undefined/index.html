@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="art.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="edition.css">
-<link rel="stylesheet" href="gaze.css?v=11">
-<link rel="stylesheet" href="portraits.css">
+<link rel="stylesheet" href="gaze.css?v=12">
+<link rel="stylesheet" href="portraits.css?v=12">
 <meta name="description" content="未定义 · 凝视。一本可以翻阅、取色、再创作的 AI 影像与插画杂志。">
 <link rel="icon" href="star.webp">
 <body>
@@ -43,7 +43,7 @@
 <section id="skills">
 <div class="strip"><span>03 / SKILLS　创作实验室</span><span>TOOL　—　01</span></div>
 <div class="tool"><div><h2>CHROMA</h2><p>把作品里的撞色，带进下一张画。</p><p>选择一张作品，或导入本地图片提取配色。点击色块复制色值。</p>
-<div class="actions"><button id="next">换一幅 ↻</button><button id="upload">导入图片 ＋</button><input hidden type="file" accept="image/*"><button id="save">下载 CSS ↓</button></div>
+<div class="actions"><button id="next">换一幅 ↻</button><button id="upload">导入图片 ＋</button><input hidden type="file" accept="image/*"></div>
 <div role="status"></div></div>
 <div><div id="preview" role="img" aria-label="配色来源"></div><div id="colors"></div></div></div>
 <div class="print"><div id="poster"></div><div>
@@ -51,9 +51,9 @@
 <p>用刚才的色板生成一张几何海报。拖动图形调整角度，或试试下面的滑杆。</p>
 <label>旋转角度 <input id="angle" type="range" min="-180" max="180" value="-18"></label>
 <label>放射密度 <input id="rays" type="range" min="3" max="24" value="8"></label>
-<div class="actions"><button id="swap">轮换配色 ↻</button><button id="export">保存海报 SVG ↓</button></div>
+<div class="actions"><button id="swap">轮换配色 ↻</button></div>
 </div></div>
-<details><summary>下载 AI Skill　/　配色转插画提示词　＋</summary><p>将上面的五个色值和一个主题交给这个 Skill，生成包含色彩分工、构图与材质的中英双语提示词。</p><a href="SKILL.md" download>下载 SKILL.md ↓</a></details>
+
 </section>
 <section id="about"><div class="strip"><span>04 / ABOUT　关于</span><a href="#home">返回顶部 ↑</a></div>
 <div class="end"><img src="star.webp" alt=""><div><h2>未定义</h2><p>一本收藏 AI 影像、插画和创作工具的独立数字杂志。</p><p>第一期《凝视》从一双漫画里的眼睛出发。镜头转过荒漠、金属花瓣和胶片，最后落在你选的五种颜色上。</p><a href="#skills">用自己的照片做一张封面</a></div></div>
@@ -62,4 +62,4 @@
 <div class="controls"><button id="prev">← 上一幅</button><span></span><button id="after">下一幅 →</button></div>
 <button id="gesture" type="button"></button></dialog>
 <button id="use">提取这幅作品的配色 ↗</button>
-<script src="samples.js"></script><script src="art.js"></script><script src="motion.js?v=11"></script><script src="edition.js"></script><script src="gaze.js"></script><script src="portraits.js?v=11"></script></body></html>
+<script src="samples.js?v=12"></script><script src="art.js?v=12"></script><script src="motion.js?v=12"></script><script src="edition.js"></script><script src="gaze.js"></script><script src="portraits.js?v=12"></script></body></html>
