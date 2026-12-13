@@ -172,28 +172,10 @@ const runs=[
  [1,704,544,615,821],[.65,777,576,696,865],[.32,849,606,763,900],
  [0,897,630,842,934],[-.35,956,670,925,971],[-.70,1003,711,1001,1008],[-1,1038,769,1072,1046],[-1.25,1066,806,1118,1070]]]
 ]
-// One quadrilateral per still, clockwise around the aperture. Re-use the
-// small original scenes directly from the source, even when offline.
-const negatives=[
- [890,690,1023,769,1046,913,872,879], // lilies, tear
- [689,599,877,676,844,867,632,773],   // red moon
- [447,543,676,596,622,765,396,661],   // cracked marble
- 1,4,
- [294,346,410,306,414,376,311,407],   // golden eyes
- [418,307,547,306,555,366,421,376],   // lighthouse
- [552,309,657,335,668,390,562,369],   // castle
- [664,339,703,358,684,394,672,390],   // storm
- [1141,363,1200,345,1204,416,1171,423],
- [1208,344,1276,333,1274,408,1210,415], // astronaut
- [1283,331,1385,326,1366,408,1280,406], // arch
- [1393,327,1506,357,1486,445,1375,409], // sky islands
- [1515,361,1562,399,1540,438,1499,423],
- [1479,511,1579,449,1586,530,1477,623], // flowering tree
- [1320,570,1468,521,1468,627,1305,679], // city
- [1232,588,1313,571,1297,679,1210,672], // cloud bank
- 2
-]
-const cell=264,stockH=208,stockW=cell*negatives.length
+// Each entry is a full illustration from the contact sheet. Negative
+// indices use an existing hi-res portrait after the browser decodes it.
+const negatives=[1,2,-2,-1,-4,3,4,5,6,7,8,9,10,11,12,13,14,0]
+const cell=384,stockH=344,stockW=cell*negatives.length
 // Affine mapping for a single textured triangle. Pad its clip by a small
 // amount so the antialiased shared diagonals don't leave hairline cracks.
 function triangle(g,image,A,B,C,P,Q,R){
@@ -215,70 +197,92 @@ function triangle(g,image,A,B,C,P,Q,R){
  g.closePath()
  g.clip()
  g.transform(a,b,c,d,x-a*u-c*v,y-b*u-d*v)
- if(image.width>stockW){
-  const left=Math.floor(u)-3,span=Math.ceil(Math.max(ux,vx))+7
-  g.drawImage(image,left,0,span,stockH,left,0,span,stockH)
- }else g.drawImage(image,0,0)
+ const left=Math.floor(u)-3,span=Math.ceil(Math.max(ux,vx))+7
+ g.drawImage(image,left,0,span,image.height,left,0,span,image.height)
  g.restore()
 }
 function sheet(w,h){
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
  return canvas
 }
-function makeStock(image){
- const plates=negatives.map((q,i)=>{
-  const out=sheet(cell,stockH),c=out.getContext('2d')
-  c.fillStyle='#110b20';c.fillRect(0,0,cell,stockH)
-  if(typeof q==='number'){
-   const other=cards[q].querySelector('img')
-   if(other.naturalWidth){
-    const w=Math.min(other.naturalWidth,other.naturalHeight*1.55)
-    c.drawImage(other,(other.naturalWidth-w)/2,q===4?5:other.naturalHeight*.06,w,w*.63,4,29,256,150)
-   }
-   else c.drawImage(image,425,309,120,58,4,29,256,150)
-  }else{
-   // Rectify the film frame into its original rectangular aperture.
-   function uv(u,v){
-    // Only a narrow piece of these scenes survives the fold or jacket.
-    // Keep that piece cropped to the center of a widescreen aperture.
-    if(i===13||i===8||i===9)v=.16+v*.68
-    const pos=k=>(1-v)*((1-u)*q[k]+u*q[k+2])+v*((1-u)*q[k+6]+u*q[k+4])
-    return [pos(0),pos(1)]
-   }
-   c.save();c.beginPath();c.rect(3,28,258,152);c.clip()
-   for(let j=0;j<5;j++){
-    const a=j/5,b=(j+1)/5
-    const p=[2+260*a,28],s=[2+260*b,28],t=[2+260*b,180],r=[2+260*a,180]
-    const A=uv(a,0),B=uv(b,0),C=uv(b,1),D=uv(a,1)
-    triangle(c,image,A,B,C,p,s,t);triangle(c,image,A,C,D,p,t,r)
-   }
-   c.restore()
-  }
-  for(const side of [0,1]){
-   c.save()
-   if(side){c.translate(0,stockH);c.scale(1,-1)}
-   const silver=c.createLinearGradient(0,0,0,29)
-   ;['#3d1b24','#ffdf95','#fff','#77718c','#3b344b','#dbd7d2','#ffbb72','#251928'].forEach((col,i)=>silver.addColorStop(i/7,col))
-   c.fillStyle=silver;c.fillRect(0,0,cell,30)
-   for(let j=0;j<6;j++){
-    c.beginPath();c.roundRect(10+j*44,6,23,17,2)
-    c.fillStyle='#170f20';c.fill();c.strokeStyle='#ffcd88';c.lineWidth=1.6;c.stroke()
-   }
-   c.restore()
-  }
-  return out
- })
- return [1,-1].map(dir=>{
-  const atlas=sheet(stockW+cell*2,stockH),c=atlas.getContext('2d')
-  for(let i=-1;i<=plates.length;i++){
-   const j=dir===1?i:-i-1
-   c.drawImage(plates[(j+2*plates.length)%plates.length],(i+1)*cell,0)
-  }
-  return atlas
- })
+function makeRails(){
+ const rail=sheet(cell,48),c=rail.getContext('2d')
+ const silver=c.createLinearGradient(0,0,0,48)
+ const chrome=['#170c1b','#ffc275','#fffde0','#bcaec9','#716e82','#63546b','#58495f','#655675','#857891','#ccc2cb','#fff6e6','#c7945b','#241022']
+ chrome.forEach((col,i)=>silver.addColorStop(i/(chrome.length-1),col))
+ c.fillStyle=silver;c.fillRect(0,0,cell,48)
+ const bevel=c.createLinearGradient(0,7,0,41)
+ bevel.addColorStop(0,'#381631');bevel.addColorStop(.14,'#fff1bc')
+ bevel.addColorStop(.5,'#cf8c45');bevel.addColorStop(.92,'#fff7e6');bevel.addColorStop(1,'#4c1d2a')
+ const hole=c.createLinearGradient(0,10,0,38)
+ hole.addColorStop(0,'#0a0612');hole.addColorStop(1,'#31152b')
+ for(let j=0;j<6;j++){
+  const x=64*j+14
+  c.beginPath();c.roundRect(x,9,36,29,4)
+  c.lineWidth=5;c.strokeStyle='#463049';c.stroke()
+  c.lineWidth=3;c.strokeStyle=bevel;c.stroke()
+  c.fillStyle=hole;c.fill()
+  c.fillStyle='#edaf5280';c.fillRect(x+2,13,2,20)
+ }
+ return rail
 }
-
-function compileRun([dir,clip,points]){
+let stock,loadingStock=false
+function loadStock(){
+ if(loadingStock||stock)return
+ loadingStock=true
+ const art=new Image()
+ art.src='cinema.webp'
+ const rail=makeRails()
+ const frames=new Map()
+ // Keep the original printed reel visible until a complete sheet is ready.
+ // Late portrait downloads can only replace an already filled aperture.
+ function stamp(key,img){
+  frames.set(key,img)
+  if(!stock)return
+  for(let i=-1;i<=negatives.length;i++){
+   const count=negatives.length
+   for(let side=0;side<2;side++){
+    const j=((side?-i-1:i)+2*count)%count
+    const tile=negatives[j]
+    if(key!==0&&key!==tile)continue
+    const c=stock[side].getContext('2d')
+    const left=(i+1)*cell
+    c.save();c.translate(left,0)
+    c.fillStyle='#170b19';c.fillRect(0,0,cell,stockH)
+    const q=tile>=0?tile:({[-1]:15,[-2]:6,[-4]:8})[tile]
+    // The master grid is 4 x 4. Exclude the two-pixel print bleed.
+    const w=art.naturalWidth/4,h=art.naturalHeight/4
+    c.drawImage(art,q%4*w+4,Math.floor(q/4)*h+3,w-8,h-6,4,47,376,250)
+    const photo=tile<0&&frames.get(tile)
+    if(photo){
+     const sw=Math.min(photo.naturalWidth,photo.naturalHeight*1.48)
+     const sh=sw*250/376
+     const sy=(photo.naturalHeight-sh)*(tile===-4?.5:.12)
+     c.imageSmoothingQuality='high'
+     c.drawImage(photo,(photo.naturalWidth-sw)/2,sy,sw,sh,4,47,376,250)
+    }
+    c.drawImage(rail,0,0)
+    c.translate(0,stockH);c.scale(1,-1);c.drawImage(rail,0,0)
+    c.restore()
+    // Pre-filter small, distant frames once to avoid flickering line work.
+    const far=stock[side+2].getContext('2d')
+    far.imageSmoothingQuality='high'
+    far.drawImage(stock[side],left,0,cell,stockH,left/2,0,cell/2,stockH/2)
+   }
+  }
+ }
+ for(const k of [1,2,4]){
+  const photo=cards[k].querySelector('img')
+  photo.loading='eager'
+  photo.decode().then(()=>stamp(-k,photo)).catch(()=>{})
+ }
+ art.decode().then(()=>{
+  stock=[1,1,2,2].map(d=>sheet((stockW+2*cell)/d,stockH/d))
+  stamp(0,art)
+  wake()
+ }).catch(()=>{stock=null;loadingStock=false})
+}
+function compileRun([dir,clip,points],index){
  const strip=[]
  for(let j=0;j<points.length-1;j++){
   const a=points[Math.max(j-1,0)],b=points[j],c=points[j+1],d=points[Math.min(j+2,points.length-1)]
@@ -295,36 +299,53 @@ function compileRun([dir,clip,points]){
  strip.forEach(([,p])=>shape.lineTo(...p))
  for(let k=strip.length-1;k>=0;k--)shape.lineTo(...strip[k][2])
  shape.closePath()
- return {strip,dir,mask:new Path2D(clip),shape}
+ const bands=new Path2D()
+ for(const [start,end] of [[0,.14],[.86,1]]){
+  const at=([,p,q],u)=>[p[0]+u*(q[0]-p[0]),p[1]+u*(q[1]-p[1])]
+  bands.moveTo(...at(strip[0],start))
+  strip.forEach(point=>bands.lineTo(...at(point,start)))
+  for(let i=strip.length-1;i>=0;i--)bands.lineTo(...at(strip[i],end))
+  bands.closePath()
+ }
+ return {strip,dir,mask:new Path2D(clip),shape,bands,near:index===runs.length-1}
 }
 const tracks=runs.map(compileRun)
 const drive={prev:0,distance:0,boost:0}
-let stock,ready=false
 function transport(g,m){
- if(!ready){
-  const loaded=[1,2,4].every(i=>cards[i].querySelector('img').naturalWidth)
-  if(!stock||loaded)stock=makeStock(m.image)
-  ready=loaded
- }
+ if(!stock)return
  const dt=Math.min(.075,Math.max(0,(m.now-drive.prev)/1000))
  drive.prev=m.now
- drive.distance=(drive.distance+dt*(.62+drive.boost))%negatives.length
+ drive.distance=(drive.distance+dt*(.51+drive.boost))%negatives.length
  drive.boost*=exp(-dt*1.15)
- for(const {strip,dir,mask,shape} of tracks){
-  const image=stock[dir===1?0:1]
+ for(const {strip,dir,mask,shape,bands,near} of tracks){
+  const image=stock[near?1:dir===1?2:3]
+  const pitch=near?cell:cell/2
   g.save();g.clip(mask);g.clip(shape)
-  g.fillStyle='#15071e';g.fill(shape)
+  g.imageSmoothingQuality='low'
   for(let j=1;j<strip.length;j++){
    const [s,p,r]=strip[j-1],[next,q,t]=strip[j]
-   const u=cell+((s-dir*drive.distance+36)%negatives.length)*cell,v=u+(next-s)*cell
-   const A=[u,0],B=[v,0],C=[v,stockH],D=[u,stockH]
+   const u=pitch+((s-dir*drive.distance+negatives.length*2)%negatives.length)*pitch,v=u+(next-s)*pitch
+   const A=[u,0],B=[v,0],C=[v,image.height],D=[u,image.height]
    triangle(g,image,A,B,C,p,q,t);triangle(g,image,A,C,D,p,t,r)
   }
   // Keep the light fixed in space as the emulsion rolls past.
   const a=strip[0][1][0],b=strip.at(-1)[1][0]
   const light=g.createLinearGradient(a,0,b,0)
-  ;[[0,'#1c052a96'],[.09,'#94045433'],[.17,'#fffdf893'],[.215,'#ffeeb120'],[.3,'#15051817'],[.51,'#fff7ec00'],[.54,'#fff9fa55'],[.58,'#ffcbcd06'],[.83,'#36133911'],[1,'#31002f80']].forEach(([u,c])=>light.addColorStop(u,c))
+  ;[[0,'#1c052a65'],[.09,'#94045415'],[.17,'#fffdf83d'],[.215,'#ffeeb120'],[.3,'#15051817'],[.51,'#fff7ec00'],[.54,'#fff9fa22'],[.58,'#ffcbcd06'],[.83,'#36133911'],[1,'#31002f46']].forEach(([u,c])=>light.addColorStop(u,c))
   g.fillStyle=light;g.fill(shape)
+  // Strong specular reflections belong on the silver edges, keeping ink crisp.
+  g.save()
+  g.clip(bands)
+  const gloss=g.createLinearGradient(a,0,b,0)
+  for(const z of [.09,.19,.4,.55,.8,.94]){
+   gloss.addColorStop(z-.038,'#ff96dc00')
+   gloss.addColorStop(z-.012,'#ffeafa77')
+   gloss.addColorStop(z,'#ffffffec')
+   gloss.addColorStop(z+.012,'#ffecff88')
+   gloss.addColorStop(z+.038,'#f668b400')
+  }
+  g.fillStyle=gloss;g.fill(shape)
+  g.restore()
   g.strokeStyle='#311329';g.lineWidth=2.6;g.stroke(shape)
   g.restore()
   const f=(.15*m.time+strip[0][0]+36)%1
@@ -497,7 +518,7 @@ function prepare(el,id){
  function activate(){
   trigger=performance.now()
   if(id===0){
-   for(const key of [1,2,4])cards[key].querySelector('img').loading='eager'
+   loadStock()
   }
  }
  function draw(now){
