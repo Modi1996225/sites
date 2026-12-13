@@ -1,7 +1,13 @@
 /* The issue signature */
 header{justify-content:start;gap:4vw}
-nav{margin-left:auto}
-#contents{display:flex;align-items:center;gap:.5em;font-size:clamp(12px,1.1vw,22px);white-space:nowrap;min-height:38px}
+nav{margin-left:auto;gap:2.5vw}
+nav a{display:flex;align-items:center;justify-content:center;min-height:36px;white-space:nowrap}
+nav a:before{bottom:0}
+header nav,#contents,.spread .modes :is(#animate,#layout button){
+ font:700 clamp(14px,1.15vw,24px)/1.4 Space,"PingFang SC","Microsoft YaHei",sans-serif;
+ letter-spacing:.025em
+}
+#contents{display:flex;align-items:center;gap:.5em;white-space:nowrap;min-height:38px}
 #contents svg{width:2em;height:1.3em;color:var(--red);transition:transform .25s}
 #contents:hover svg{transform:scale(1.18) rotate(-12deg)}
 #contents:hover{color:var(--red)}
@@ -15,8 +21,10 @@ nav{margin-left:auto}
 .edge a{margin-left:auto}
 @media(max-aspect-ratio:1/1){
  header{gap:3.6vw}
- nav{gap:2.35vw}
- #contents{font-size:11px;gap:.32em}
+ nav{gap:2.3vw}
+ header nav,#contents,.spread .modes :is(#animate,#layout button){font-size:clamp(12px,3.4vw,16px)}
+ nav a{min-width:2.35em;min-height:40px}
+ #contents{gap:.32em}
  #contents svg{width:1.65em}
  .star{top:43%;width:min(82vw,39svh);right:50%;translate:50% -50%}
  #feature{left:4.6%;right:auto;max-width:92%;top:63%;height:13%;gap:3vw;font-size:min(14vw,8svh)}
@@ -25,7 +33,7 @@ nav{margin-left:auto}
  .edge #swatches{margin-left:3.3vw}
 }
 @media(max-aspect-ratio:3/5){#feature{height:16%}.star{top:43%;width:min(80vw,38svh)}}
-@media(max-width:360px){nav{font-size:10px}#contents svg{display:none}header{gap:3vw}}
+@media(max-width:360px){nav{gap:1.75vw}#contents svg{display:none}header{gap:3vw}}
 /* Short film */
 #cinema #play{background:#ff4927;color:#08090b;position:absolute;right:8%;top:54%;width:clamp(86px,10vw,190px);padding:0}
 #cinema #play:hover{background:#dcff00;transform:rotate(-12deg) scale(1.1)}
@@ -61,7 +69,6 @@ nav{margin-left:auto}
  #gallery.catalog .row:after{display:none}
 }
 /* Colour workshop */
-#skills .strip{padding:3vw}
 #skills .step{color:#dbff00;font-size:clamp(15px,1.35vw,28px)}
 #skills h2{font:400 min(10.4vw,225px)/1 Anton;letter-spacing:-.045em;transform:skewX(-7deg);margin:.15em 0 .23em;padding:0}
 #skills .print h2{font-size:min(8.5vw,192px)}
@@ -69,7 +76,7 @@ nav{margin-left:auto}
 #skills .actions button,.end button{font-weight:700;padding:.85em 1.6em}
 #skills .actions button:first-child{background:#dcff00;color:#070811}
 #skills .actions button:hover{background:#fff;color:#09090b}
-#skills .tool{padding-top:3vw}
+#skills .tool{padding-top:6vw}
 #skills .print{grid-template-columns:1.28fr 1fr;gap:5vw;padding-bottom:8vw}
 .print label{font-weight:700;gap:1em}
 .print input{accent-color:#dcff00;cursor:pointer}
@@ -80,7 +87,7 @@ nav{margin-left:auto}
 .end button:hover{background:var(--ink);color:var(--paper)}
 .end h2{line-height:1.2}
 @media(max-aspect-ratio:1/1){
- #skills .strip{padding:7vw 5vw 2vw}
+ #skills .tool{padding-top:12vw}
  #skills h2,#skills .print h2{font-size:19vw}
  #skills .print{padding-top:0;padding-bottom:14vw}
  .end img{width:50%;margin:0 25% 7vw}
