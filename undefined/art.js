@@ -13,7 +13,11 @@ function exhibit(i){
  const [file,title]=works[index],img=new Image()
  img.src=file+'.webp';img.alt=title
  $('.controls span').textContent='0'+(index+1)+' / 05　'+title
- show(img)
+ const stage=document.createElement('div')
+ stage.className='plate'
+ stage.append(img)
+ show(stage)
+ window.mountPortrait(stage,index)
 }
 works.forEach(([file,title,en],i)=>{
  const btn=document.createElement('button')

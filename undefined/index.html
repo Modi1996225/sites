@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="edition.css">
 <link rel="stylesheet" href="gaze.css">
+<link rel="stylesheet" href="portraits.css">
 <meta name="description" content="未定义 · 凝视。一本可以翻阅、取色、再创作的 AI 影像与插画杂志。">
 <link rel="icon" href="star.webp">
 <body>
@@ -36,7 +37,7 @@
 </div><div id="films"></div></div>
 <main><section id="images">
 <div class="strip"><span>02 / IMAGES　图像档案</span><span>VOL. 01　/　凝视</span></div>
-<div class="mast"><h2>LOOKBOOK</h2><div id="layout" role="group" aria-label="图集排版"><button aria-pressed="true">跨页</button><button aria-pressed="false">目录</button></div></div>
+<div class="mast"><h2>LOOKBOOK</h2><div class="modes"><button id="animate" aria-pressed="true">动态</button><div id="layout" role="group" aria-label="图集排版"><button aria-pressed="true">跨页</button><button aria-pressed="false">目录</button></div></div></div>
 <div id="gallery"></div>
 </section>
 <section id="skills">
@@ -58,9 +59,10 @@
 <div class="end"><img src="star.webp" alt=""><div><h2>未定义</h2><p>一本收藏 AI 影像、插画和创作工具的独立数字杂志。</p><p>第一期《凝视》从一双漫画里的眼睛出发。镜头转过荒漠、金属花瓣和胶片，最后落在你选的五种颜色上。</p><a href="#skills">用自己的照片做一张封面</a></div></div>
 <footer>UNDEFINED<span>✳</span></footer></section></main>
 <dialog aria-label="作品预览"><button aria-label="关闭" id="close">×</button><button id="zoom" aria-pressed="false">放大细节 ＋</button><div id="viewer"></div>
-<div class="controls"><button id="prev">← 上一幅</button><span></span><button id="after">下一幅 →</button></div></dialog>
+<div class="controls"><button id="prev">← 上一幅</button><span></span><button id="after">下一幅 →</button></div>
+<button id="gesture" type="button"></button></dialog>
 <button id="use">提取这幅作品的配色 ↗</button>
-<script src="samples.js"></script><script src="art.js"></script><script src="motion.js"></script><script src="edition.js"></script><script src="gaze.js"></script></body></html>
+<script src="samples.js"></script><script src="art.js"></script><script src="motion.js"></script><script src="edition.js"></script><script src="gaze.js"></script><script src="portraits.js"></script></body></html>
 
 
 
