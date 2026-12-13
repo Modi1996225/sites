@@ -39,3 +39,76 @@
 
 .stage{background:#08090b} #home{background:var(--paper)} #home[inert] *{pointer-events:none!important} #cinema:not([inert]) #play{visibility:visible}
 .stage:has(#home[inert]) .scene,.stage:has(#home[inert]):has(#cinema[inert]){cursor:pointer}
+/* Full-bleed spreads. Keep the nameplate, captions and controls on the art. */
+.world{background:none}
+.world,.world :is(.issue,.second,.eye),h1,.strip,#play,.print,details,footer,
+#gallery.catalog button:nth-child(n){border:0}
+#swatches button{border:0}
+#swatches button[aria-pressed=true]{background:color-mix(in srgb,var(--chip) 85%,var(--ink))}
+.actions button,details a{border:0;background:#07064970}
+#play{background:#08090bcc;backdrop-filter:none;transition:transform .24s,background .24s}
+#play:hover{background:#ff4927}
+#cinema .strip{background:none;position:absolute;left:0;right:0;z-index:2;pointer-events:none;color:#08090b;padding:2.1vw 2.5vw}
+#cinema .strip:first-child{top:0}
+#cinema .strip:last-child{bottom:0;color:white;text-shadow:0 2px 10px #250414}
+#cinema .strip button{pointer-events:auto;background:#08090b;color:white;padding:.72em 1.2em;text-shadow:none}
+#cinema .strip button:hover{background:#ff4927;color:#08090b}
+#cinema .scene:after{content:'';position:absolute;inset:auto 0 0;height:20%;background:linear-gradient(transparent,#17051c66);pointer-events:none}
+#images{position:relative;overflow:visible;isolation:isolate}
+.spread{position:relative;background:var(--paper);overflow:hidden}
+.spread:has(#gallery:not(.catalog))>.strip,.spread:has(#gallery:not(.catalog)) .mast{
+ position:absolute;inset:0 0 auto;z-index:2;color:#09090b;padding:2vw 2.65vw 0;pointer-events:none
+}
+.spread:has(#gallery:not(.catalog))>.strip span+span{display:none}
+.spread:has(#gallery:not(.catalog)) .mast{align-items:start}
+.spread:has(#gallery:not(.catalog)) h2{font-size:6.75vw;transform:skew(-8deg);margin-top:clamp(22px,2vw,42px)}
+.spread .modes{pointer-events:auto}
+.spread:not(:has(.catalog)) #layout button[aria-pressed=true]{color:#b41d00}
+#gallery:not(.catalog) button:first-child{width:calc(100% + 6vw);margin-inline:-3vw}
+#gallery:not(.catalog) button:first-child .row{padding-inline:3vw}
+#gallery:not(.catalog) button:first-child .frame{
+ height:100svh;background:#ffca00;isolation:isolate
+}
+#gallery:not(.catalog) button:first-child .frame :is(img,canvas){
+ position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;
+ transform-origin:53.7% 11%;scale:var(--closer,1);transition:none
+}
+@media(max-aspect-ratio: 17/10){
+ .spread:has(#gallery:not(.catalog)) h2{font-size:5vw}
+}
+@media(max-aspect-ratio: 13/10){
+ .spread:has(#gallery:not(.catalog)) h2{font-size:4.5vw}
+ .spread .modes{gap:1.5vw}
+}
+@media(max-aspect-ratio: 5/4){
+ #gallery:not(.catalog) button:first-child{width:calc(100% + 6vw);margin-inline:-3vw}
+ #gallery:not(.catalog) button:first-child .row{padding-inline:4vw}
+ #gallery:not(.catalog) button:first-child .frame :is(img,canvas){height:100%;object-position:51% 0}
+ .spread:has(#gallery:not(.catalog))>.strip,.spread:has(#gallery:not(.catalog)) .mast{padding:0 4vw 3.8vw;inset:100svh 0 auto;transform:translateY(-100%);color:#fff}
+ .spread:has(#gallery:not(.catalog)) .mast{flex-direction:row;align-items:center;background:linear-gradient(transparent,#0c071c88 39%,#100216dd);padding-top:6svh}
+ .spread:has(#gallery:not(.catalog)) h2{font-size:min(9.7vw,9svh);margin:0 0 0 .04em}
+ .spread:has(#gallery:not(.catalog)) .modes{margin-top:0;justify-content:space-between;width:auto;gap:3vw}
+ .spread:has(#gallery:not(.catalog))>.strip{display:none}
+ .spread:not(:has(.catalog)) #layout button[aria-pressed=true]{color:#deff00}
+ #cinema .strip{padding:4vw}
+ #cinema .strip:first-child{color:white;text-shadow:0 2px 8px #430416}
+ .scene{height:100svh;width:100%}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:510px){
+ .opening{height:300svh}
+ main{position:relative;margin-top:-100svh}
+ .spread{translate:0 var(--hold,0px)}
+ .spread :is(.mast,.strip){opacity:var(--type-in,1);translate:0 var(--drift,0px)}
+ .spread[inert]{pointer-events:none}
+ #cinema .strip,#play{opacity:var(--reveal,0)}
+}
+
+@media(max-aspect-ratio:1/1){
+ #gallery:not(.catalog) button:first-child{width:calc(100% + 8vw);margin-inline:-4vw}
+}
+#images{overflow-anchor:none}
+@media(max-width:370px){
+ .spread:has(#gallery:not(.catalog)) .modes button{font-size:12px}
+ .spread:has(#gallery:not(.catalog)) h2{font-size:8.3vw}
+}
+
