@@ -5,27 +5,39 @@ const cards=[...document.querySelectorAll('#gallery .frame')]
 const spread=$('#images .spread')
 cards[0].querySelector('img').loading='eager'
 const ease=n=>clamp(n)**2*(3-2*clamp(n))
-// The yellow plate is the real live gallery cover, held over the outgoing
-// sculpture. The navigation target stays in normal flow for direct links.
-function splice(top,W,H){
- const u=motion.matches?clamp(1-top/H):1
- const was=spread.dataset.mode
- const mode=u<=0?'later':u>=1?'page':'splice'
- if(was!==mode){
-  spread.dataset.mode=mode
-  if(mode!=='splice'){
-   spread.removeAttribute('style')
-   cards[0].style.removeProperty('--closer')
-  }
+// CSS pins both works. Only the aperture follows the wheel, so a late
+// paint can never pull the artwork back against the browser's scroll.
+let currentCut,previousTick=0,previousSize=''
+function progress(target,now,size){
+ const gap=now-previousTick
+ previousTick=now
+ if(currentCut===undefined||size!==previousSize||!motion.matches||
+    target===0||target===1||Math.abs(target-currentCut)>.48){
+  previousSize=size
+  currentCut=target
+  return target
  }
- spread.inert=u>0&&u<.68
- if(mode!=='splice')return u
- const f=ease((u-.03)/.9)
+ // Follow discrete wheel deltas without intercepting native input.
+ // Stop at either end of the pinned range and never overshoot on reversal.
+ const dt=gap>85?16.67:Math.max(0,Math.min(gap,32))
+ const distance=target-currentCut
+ currentCut+=distance*(1-Math.exp(-dt/64))
+ if(Math.abs(target-currentCut)<.0003)currentCut=target
+ else queue()
+ return currentCut
+}
+function splice(u,W,H){
+ const mode=u<=0?'later':u>=1?'page':'splice'
+ if(spread.dataset.mode!==mode){
+  spread.dataset.mode=mode
+  if(mode!=='splice')spread.removeAttribute('style')
+ }
+ const lock=u<.68
+ if(spread.inert!==lock)spread.inert=lock
+ if(mode!=='splice')return
  const reveal=ease((u-.58)/.36)
- spread.style.setProperty('--hold',-top+'px')
  spread.style.setProperty('--type-in',reveal)
  spread.style.setProperty('--drift',(-28*(1-reveal))+'px')
- cards[0].style.setProperty('--closer',1+.14*(1-f))
  // A sweeping opening follows the cut across the marble brow. Its two
  // arcs share a tip until the tip has passed beyond the right edge.
  const across=ease(u/.51)
@@ -40,20 +52,20 @@ function splice(top,W,H){
  const x1=left+width*.33,x2=left+width*.69
  const blade='M'+left+' '+(y+rise-upper)+' C'+[x1,y-.09*H-upper,x2,y-.13*H-upper*.55,tip,y]+' C'+[x2,y-.08*H+lower*.77,x1,y+.035*H+lower,left,y+rise+lower]+'Z'
  spread.style.clipPath=u>.965?'none':"path('"+blade+"')"
- return u
 }
 let frame
-function paint(){
+function paint(now=performance.now()){
  frame=0
  const h=innerHeight
  const t=clamp(scrollY/home.offsetHeight)
  const top=$('#images').getBoundingClientRect().top
  const w=home.offsetWidth,H=home.offsetHeight
- const cardsY=cards.map(img=>img.getBoundingClientRect().top)
+ const cardsY=top<=0?cards.map(img=>img.getBoundingClientRect().top):null
  const end=$('.end').getBoundingClientRect().top
  $('#progress').style.transform='scaleX('+clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-h))+')'
  home.inert=motion.matches&&t>.18
- const handoff=splice(top,w,H)
+ const handoff=progress(motion.matches?clamp(1-top/H):1,now,w+'x'+H)
+ splice(handoff,w,H)
  cinema.inert=motion.matches&&(t<=.56||handoff>.23)
  home.style.setProperty('--out',motion.matches?1-ease(t/.45):1)
  home.style.opacity=motion.matches?1-ease((t-.37)/.54):1
@@ -69,19 +81,18 @@ function paint(){
  const a=w*(.81*p+.13*t)+(w<H?w*.42*p:0),b=H*(.21*p+.75*p*p)
  cinema.style.clipPath=t===0?'inset(50%)':t>=.96?'none':"path('M"+(x-a)+" "+y+" Q"+x+" "+(y-2*b)+" "+(x+a)+" "+y+" Q"+x+" "+(y+2*b)+" "+(x-a)+" "+y+" Z')"
  const scale=Math.max(w/1672,H/941)
- const join=ease(handoff/.36)
- const zoom=1+1.9*q*q+.19*join
- const dx=(x-w/2-31*scale)*trace+31*scale*join
+ const zoom=1+1.9*q*q
+ const dx=(x-w/2-31*scale)*trace
  const sourceEyeY=H/2-262*scale
  const follow=clamp((.81-t)/.46)
- const align=Math.max(0,sourceEyeY-(95*scale-Math.max(0,941*scale-H)*.12))
- const dy=-Math.min(align,.13*H)*join+Math.min((y-sourceEyeY)*follow*follow*(3-2*follow),Math.max(0,y-b)+(zoom-1)*sourceEyeY)
+ const dy=Math.min((y-sourceEyeY)*follow*follow*(3-2*follow),Math.max(0,y-b)+(zoom-1)*sourceEyeY)
  cinema.style.setProperty('--camera','translate('+dx+'px,'+dy+'px) scale('+zoom+')')
  cinema.style.setProperty('--pivot',(w/2+31*scale)+'px '+(H/2-262*scale)+'px')
  cinema.style.setProperty('--reveal',clamp((t-.69)/.21)*(1-ease(handoff/.19)))
  star.style.setProperty('--turn',t*100+'deg')
- cards.forEach((img,i)=>{
-  if(i===0||$('#gallery').classList.contains('catalog')){
+ if(cardsY)cards.forEach((img,i)=>{
+  if(i===0)return
+  if($('#gallery').classList.contains('catalog')){
    img.style.clipPath='none'
    return
   }

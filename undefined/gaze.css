@@ -71,7 +71,7 @@
 }
 #gallery:not(.catalog) button:first-child .frame :is(img,canvas){
  position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;
- transform-origin:53.7% 11%;scale:var(--closer,1);transition:none
+ transition:none
 }
 @media(max-aspect-ratio: 17/10){
  .spread:has(#gallery:not(.catalog)) h2{font-size:5vw}
@@ -97,7 +97,13 @@
 @media(prefers-reduced-motion:no-preference) and (min-height:510px){
  .opening{height:300svh}
  main{position:relative;margin-top:-100svh}
- .spread{translate:0 var(--hold,0px)}
+ /* One viewport of sticky travel before the normal #images anchor.
+    Equal negative margin and trailing spacer preserve the page length. */
+ #images{display:flow-root}
+ #images::after{content:'';display:block;height:100svh}
+ .spread{position:sticky;top:0;margin-top:-100svh}
+ .spread[data-mode=later]{visibility:hidden}
+ .spread[data-mode=splice]{will-change:clip-path}
  .spread :is(.mast,.strip){opacity:var(--type-in,1);translate:0 var(--drift,0px)}
  .spread[inert]{pointer-events:none}
  #cinema .strip,#play{opacity:var(--reveal,0)}
@@ -111,4 +117,3 @@
  .spread:has(#gallery:not(.catalog)) .modes button{font-size:12px}
  .spread:has(#gallery:not(.catalog)) h2{font-size:8.3vw}
 }
-
