@@ -1,0 +1,35 @@
+#progress{position:fixed;top:0;inset-inline:0;height:3px;z-index:10;background:var(--red);transform-origin:left;transform:scaleX(0);pointer-events:none}
+.opening{position:relative}
+#films{position:absolute;top:max(510px,100svh);height:1px;pointer-events:none}
+#cinema{color:var(--paper);background:#101010}
+#gallery img{aspect-ratio:1672/941}
+#images{overflow:hidden}
+#images h2{transform-origin:left center}
+#viewer{touch-action:pan-y pinch-zoom}
+#use{position:absolute;left:3%;top:3%;font-size:14px}
+dialog:has(video) #use{display:none}
+.print{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center;border-top:1px solid;padding:4vw 3vw}
+.print strong{font-size:clamp(19px,2.5vw,54px)}
+.print label{display:flex;align-items:center;gap:1.5em;margin:24px 0}
+.print input{flex:1;accent-color:#ff6037;min-width:0}
+#poster{touch-action:pan-y;cursor:grab}
+#poster:active{cursor:grabbing}
+#poster svg{display:block;aspect-ratio:3/2;height:auto}
+#poster text{stroke:none;letter-spacing:-4px;font:bold 56px Arial;fill:inherit}
+#about{overflow:hidden}
+@media(max-aspect-ratio:1/1){.print{display:block;padding:10vw 5vw}#poster{margin-bottom:32px}}
+@media(prefers-reduced-motion:no-preference) and (min-height:510px){
+ .opening{height:200svh}
+ .stage{height:100svh;position:sticky;top:0;overflow:hidden}
+ #cinema{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;clip-path:ellipse(0 0 at 28% 79%)}
+ .scene{aspect-ratio:auto;background-size:cover;position:relative;overflow:hidden}
+ .scene:before{content:'';position:absolute;inset:0;background:inherit;transform:translateY(var(--rise,0)) scale(var(--depth,1));transform-origin:52% 23%}
+ #play{position:relative;opacity:var(--reveal,1)}
+ .scene:has(#play:focus-visible) #play{opacity:1}
+ .eye:before{translate:var(--dx,0) 0}
+ .star img{translate:var(--dx,0) var(--dy,0)}
+ #gallery img{transition:none}
+ #viewer img{animation:cut .42s cubic-bezier(.2,.8,.3,1)}
+ @keyframes cut{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,120% 0,100% 100%,0 100%)}}
+}
+@media(max-height:509px) and (min-aspect-ratio:1/1){#films{top:max(440px,100svh)}}

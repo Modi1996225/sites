@@ -1,0 +1,41 @@
+/* Each chapter paints into an isolated stacking context. */
+#home{isolation:isolate;z-index:0;position:relative}
+#cinema{isolation:isolate;z-index:3;position:relative;color:white}
+#home :is(#swatches,#feature,.edge,header,.issue,.second){opacity:var(--out,1)}
+#home[inert]{pointer-events:none}
+#feature{left:32%;gap:1vw;top:47%;height:16%;color:var(--ink);transform:skewX(-9deg);transition:color .22s}
+#feature span{font-size:clamp(22px,4.3vw,110px);letter-spacing:-.04em}
+#feature em{margin:0;writing-mode:vertical-rl;color:var(--red);font-size:clamp(13px,1.4vw,28px);letter-spacing:.12em}
+#feature:hover{color:var(--red)}
+.eye::before,.scene::before{content:none}
+.eye svg{display:block;filter:contrast(1.12) saturate(1.1)}
+.scene{position:relative;overflow:hidden;background:#08090b}
+#sculpture{position:absolute;inset:0;display:block;transform-origin:var(--pivot,center);transform:var(--camera,none)}
+#play{position:relative;color:white}
+#cinema .strip{color:white;background:#08090b}
+.star{perspective:1000px}
+@media(prefers-reduced-motion:no-preference){
+ .star img{animation:drift 6s ease-in-out infinite;transform:rotateX(var(--tiltY,0deg)) rotateY(var(--tiltX,0deg))}
+ .star:hover img{transform:rotateX(var(--tiltY,0deg)) rotateY(var(--tiltX,0deg)) rotate(7deg) scale(1.035)}
+ @keyframes drift{0%,100%{rotate:-2deg}50%{rotate:3deg}}
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:510px){
+ #cinema{position:absolute;inset:0;z-index:4;overflow:hidden;background:#08090b}
+ #cinema .strip{position:absolute;left:0;right:0;z-index:2;opacity:var(--reveal,0)}
+ #cinema .strip:first-child{top:0}
+ #cinema .strip:last-child{bottom:0}
+ .scene{position:absolute;inset:0}
+ #play{opacity:var(--reveal,0)}
+ #cinema[inert]{pointer-events:none}
+}
+@media(max-aspect-ratio:1/1){
+ #feature{display:flex;top:67%;left:auto;right:3%;height:8%;max-width:48vw;gap:6px;z-index:1}
+ #feature span{font-size:5vw}
+ #feature em{font-size:10px;writing-mode:horizontal-tb}
+ .star{width:min(78vw,45svh);top:46%;right:7%}
+}
+@media(max-aspect-ratio:3/5){.eye{height:21%}.second{top:69%}}
+
+
+.stage{background:#08090b} #home{background:var(--paper)} #home[inert] *{pointer-events:none!important} #cinema:not([inert]) #play{visibility:visible}
+.stage:has(#home[inert]) .scene,.stage:has(#home[inert]):has(#cinema[inert]){cursor:pointer}
